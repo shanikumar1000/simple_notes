@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Notes Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- ==================== NOTES LIST PAGE ==================== -->
+    <div id="notesListPage" class="page active">
+        <div class="app-container">
+            <header class="header">
+                <h1 class="logo">📝 Personal Notes Manager</h1>
+                <div class="header-actions">
+                    <button id="settingsBtn" class="btn-icon" title="Settings">⚙️</button>
+                    <button id="themeToggle" class="btn-icon" title="Toggle Theme">
+                        <span class="icon-sun">☀️</span>
+                        <span class="icon-moon">🌙</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Search Bar -->
+            <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search notes...">
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="filter-buttons">
+                <button id="filterAll" class="filter-btn active">All Notes</button>
+                <button id="filterPinned" class="filter-btn">📌 Pinned</button>
+            </div>
+
+            <!-- Notes Stats -->
+            <div class="notes-stats">
+                <span id="notesCount">0 notes</span>
+            </div>
+
+            <!-- Notes List -->
+            <div id="notesList" class="notes-list"></div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state">
+                <div class="empty-icon">📝</div>
+                <h3>No notes yet</h3>
+                <p>Tap the + button to create your first note</p>
+            </div>
+
+            <!-- Draft Recovery Banner -->
+            <div id="draftBanner" class="draft-banner hidden">
+                <span>📄 You have an unsaved draft</span>
+                <div class="draft-actions">
+                    <button id="restoreDraft" class="btn-small">Restore</button>
+                    <button id="discardDraft" class="btn-small btn-text">Discard</button>
+                </div>
+            </div>
+
+            <!-- Floating Add Button -->
+            <button id="addNoteFab" class="fab">
+                <span>+</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== ADD NOTE PAGE ==================== -->
+    <div id="addNotePage" class="page">
+        <div class="app-container">
+            <header class="header">
+                <button id="backBtn" class="btn-back">
+                    <span>←</span>
+                    <span>Back</span>
+                </button>
+                <h2 class="page-title">New Note</h2>
+                <div style="width: 70px;"></div>
+            </header>
+
+            <div class="add-note-form">
+                <div class="form-group">
+                    <label for="noteTitleInput">Title</label>
+                    <input type="text" id="noteTitleInput" placeholder="Enter note title..." maxlength="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="noteContentInput">Content</label>
+                    <textarea id="noteContentInput" placeholder="Write your note here..." rows="10"
+                        maxlength="5000"></textarea>
+                    <span id="charCount" class="char-count">0 / 5000</span>
+                </div>
+
+                <button id="saveNoteBtn" class="btn-primary btn-full">
+                    Save Note
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW/EDIT NOTE PAGE ==================== -->
+    <div id="viewNotePage" class="page">
+        <div class="app-container">
+            <header class="header">
+                <button id="viewBackBtn" class="btn-back">
+                    <span>←</span>
+                    <span>Back</span>
+                </button>
+                <div class="header-actions">
+                    <button id="editNoteBtn" class="btn-icon" title="Edit">✏️</button>
+                    <button id="noteOptionsBtn" class="btn-icon" title="Options">⋮</button>
+                </div>
+            </header>
+
+            <!-- Note Options Dropdown -->
+            <div id="noteOptionsMenu" class="options-menu hidden">
+                <button class="option-item" data-action="pin">
+                    <span class="option-icon">📌</span>
+                    <span id="pinOptionText">Pin to Top</span>
+                </button>
+                <button class="option-item" data-action="encrypt">
+                    <span class="option-icon">🔒</span>
+                    <span>Encrypt Note</span>
+                </button>
+                <div class="option-divider"></div>
+                <button class="option-item danger" data-action="delete">
+                    <span class="option-icon">🗑️</span>
+                    <span>Delete</span>
+                </button>
+            </div>
+
+            <div id="noteViewContent" class="note-view">
+                <div class="view-header">
+                    <h1 id="viewNoteTitle" class="view-title"></h1>
+                    <div id="noteBadges" class="note-badges">
+                        <span id="pinnedBadge" class="badge hidden">📌 Pinned</span>
+                        <span id="encryptedBadge" class="badge hidden">🔒 Encrypted</span>
+                    </div>
+                </div>
+                <p id="viewNoteDate" class="view-date"></p>
+                <div id="viewNoteContent" class="view-content"></div>
+            </div>
+
+            <!-- Encrypted Note Overlay -->
+            <div id="encryptedOverlay" class="encrypted-overlay hidden">
+                <div class="encrypted-message">
+                    <span class="lock-icon">🔒</span>
+                    <h3>This note is encrypted</h3>
+                    <p>Enter your password to view</p>
+                    <input type="password" id="decryptPasswordInput" placeholder="Enter password">
+                    <button id="decryptBtn" class="btn-primary">Unlock</button>
+                </div>
+            </div>
+
+            <!-- Edit Form (hidden by default) -->
+            <div id="noteEditForm" class="add-note-form hidden">
+                <div class="form-group">
+                    <label for="editTitleInput">Title</label>
+                    <input type="text" id="editTitleInput" maxlength="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="editContentInput">Content</label>
+                    <textarea id="editContentInput" rows="10" maxlength="5000"></textarea>
+                </div>
+
+                <div class="edit-actions">
+                    <button id="cancelEditBtn" class="btn-secondary">Cancel</button>
+                    <button id="updateNoteBtn" class="btn-primary">Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SETTINGS PAGE ==================== -->
+    <div id="settingsPage" class="page">
+        <div class="app-container">
+            <header class="header">
+                <button id="settingsBackBtn" class="btn-back">
+                    <span>←</span>
+                    <span>Back</span>
+                </button>
+                <h2 class="page-title">Settings</h2>
+                <div style="width: 70px;"></div>
+            </header>
+
+            <div class="settings-content">
+                <div class="settings-section">
+                    <h3 class="settings-title">Encryption</h3>
+                    <div class="settings-item" id="setupPasswordItem">
+                        <span>Setup Password</span>
+                        <button id="setupPasswordBtn" class="btn-small">Setup</button>
+                    </div>
+                    <div class="settings-item hidden" id="changePasswordItem">
+                        <span>Change Password</span>
+                        <button id="changePasswordBtn" class="btn-small">Change</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3 class="settings-title">Recently Deleted</h3>
+                    <p class="settings-desc">Notes are kept for 15 days before permanent deletion</p>
+                    <button id="viewDeletedBtn" class="btn-secondary btn-full">View Deleted Notes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== RECENTLY DELETED PAGE ==================== -->
+    <div id="deletedPage" class="page">
+        <div class="app-container">
+            <header class="header">
+                <button id="deletedBackBtn" class="btn-back">
+                    <span>←</span>
+                    <span>Back</span>
+                </button>
+                <h2 class="page-title">Recently Deleted</h2>
+                <div style="width: 70px;"></div>
+            </header>
+
+            <div id="deletedList" class="notes-list"></div>
+
+            <div id="deletedEmptyState" class="empty-state show">
+                <div class="empty-icon">🗑️</div>
+                <h3>No deleted notes</h3>
+                <p>Notes you delete will appear here for 15 days</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PASSWORD SETUP MODAL ==================== -->
+    <div id="passwordSetupModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Setup Encryption Password</h2>
+                <button class="modal-close" id="closePasswordSetup">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Create a strong password to encrypt your notes. You'll need this password to view
+                    encrypted notes.</p>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="newPasswordInput" placeholder="Min 8 characters">
+                    <small class="input-hint">Must include letters, numbers, and symbols</small>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirmPasswordInput" placeholder="Confirm password">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelPasswordSetup">Cancel</button>
+                <button class="btn-primary" id="savePasswordBtn">Save Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Context Menu for Note Cards -->
+    <div id="floatingContextMenu" class="floating-context-menu hidden">
+        <button class="option-item" data-action="pin">
+            <span class="option-icon">📌</span>
+            <span>Pin to Top</span>
+        </button>
+        <button class="option-item" data-action="encrypt">
+            <span class="option-icon">🔒</span>
+            <span>Encrypt Note</span>
+        </button>
+        <div class="option-divider"></div>
+        <button class="option-item danger" data-action="delete">
+            <span class="option-icon">🗑️</span>
+            <span>Delete</span>
+        </button>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        Designed & Developed by <strong>Shanikumar</strong>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>
